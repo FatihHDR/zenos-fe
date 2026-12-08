@@ -117,7 +117,7 @@ function EmptyState({ onPick }: { onPick: (q: string) => void }) {
           <span className="h-1.5 w-1.5 bg-white" />
           Hybrid RAG · Dense + Sparse RRF
         </span>
-        <h1 className="mt-6 font-display text-[clamp(38px,8vw,82px)] uppercase leading-[0.9] tracking-[-0.01em] text-white">
+        <h1 className="mt-6 font-display text-[clamp(38px,8vw,82px)] uppercase leading-[1.05] tracking-[-0.01em] text-white">
           Tanya dokumenmu.
           <br />
           <span className="block">

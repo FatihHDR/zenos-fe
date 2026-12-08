@@ -79,5 +79,6 @@ export interface Conversation {
   title: string;
   createdAt: number;
   updatedAt: number;
+  demo?: boolean;
   messages: ChatMessage[];
 }

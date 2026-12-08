@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { ChatMessage, Conversation } from "@/types";
 import { uid } from "@/lib/format";
+import { DEMO_CONVERSATIONS } from "@/data/demoChats";
 
 const STORAGE_KEY = "zenos.chat.v1";
 
@@ -38,10 +39,17 @@ function load(): Conversation[] {
   }
 }
 
+const DEMO_IDS = new Set(DEMO_CONVERSATIONS.map((conversation) => conversation.id));
+
+function mergeDemo(stored: Conversation[]): Conversation[] {
+  const others = stored.filter((conversation) => !DEMO_IDS.has(conversation.id));
+  return [...DEMO_CONVERSATIONS, ...others];
+}
+
 export function ChatProvider({ children }: { children: ReactNode }) {
-  const [conversations, setConversations] = useState<Conversation[]>(load);
+  const [conversations, setConversations] = useState<Conversation[]>(() => mergeDemo(load()));
   const [activeId, setActiveIdState] = useState<string | null>(() => {
-    const list = load();
+    const list = mergeDemo(load());
     return list[0]?.id ?? null;
   });
 

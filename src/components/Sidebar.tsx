@@ -158,13 +158,20 @@ export function Sidebar({
                       )}
                     />
                     <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          "block truncate text-[11.5px] font-medium",
-                          active ? "text-white" : "text-white/60",
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          className={cn(
+                            "block truncate text-[11.5px] font-medium",
+                            active ? "text-white" : "text-white/60",
+                          )}
+                        >
+                          {truncate(c.title, 30)}
+                        </span>
+                        {c.demo && (
+                          <span className="shrink-0 border border-white/20 px-1 py-px font-mono text-[7px] uppercase tracking-[0.12em] text-white/40">
+                            demo
+                          </span>
                         )}
-                      >
-                        {truncate(c.title, 30)}
                       </span>
                       <span className="mt-0.5 block font-mono text-[8.5px] uppercase tracking-[0.1em] text-white/30">
                         {timeAgo(c.updatedAt)}

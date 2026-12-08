@@ -142,7 +142,7 @@ export function ExplorePage({ initialQuery = "" }: { initialQuery?: string }) {
         <span className="text-[9px] uppercase tracking-[0.3em] text-white/35">
           Eksplorasi retrieval
         </span>
-        <h2 className="mt-3 font-display text-[clamp(30px,6vw,56px)] uppercase leading-[0.92] tracking-[-0.005em] text-white">
+        <h2 className="mt-3 font-display text-[clamp(30px,6vw,56px)] uppercase leading-[1.05] tracking-[-0.005em] text-white">
           Telusuri <span className="u-outline-text">25 kandidat</span>
         </h2>
         <p className="mt-3 max-w-xl text-[12px] leading-[1.85] text-white/50">

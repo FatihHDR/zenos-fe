@@ -64,7 +64,7 @@ export function LibraryPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
       <span className="text-[9px] uppercase tracking-[0.3em] text-white/35">Korpus terindeks</span>
-      <h2 className="mt-3 font-display text-[clamp(30px,6vw,56px)] uppercase leading-[0.92] tracking-[-0.005em] text-white">
+      <h2 className="mt-3 font-display text-[clamp(30px,6vw,56px)] uppercase leading-[1.05] tracking-[-0.005em] text-white">
         Tiga dokumen sumber
       </h2>
       <p className="mt-3 max-w-2xl text-[12px] leading-[1.85] text-white/50">

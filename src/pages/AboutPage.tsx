@@ -18,7 +18,7 @@ export function AboutPage() {
             <span className="h-1 w-1 rotate-45 bg-white" />
             Grounding yang bisa dibuktikan
           </span>
-          <h2 className="mt-5 max-w-3xl font-display text-[clamp(30px,6vw,60px)] uppercase leading-[0.92] tracking-[-0.005em] text-white">
+          <h2 className="mt-5 max-w-3xl font-display text-[clamp(30px,6vw,60px)] uppercase leading-[1.05] tracking-[-0.005em] text-white">
             Bukan LLM yang pintar —{" "}
             <span className="bg-white px-2 text-black">jawaban yang bisa diverifikasi.</span>
           </h2>
