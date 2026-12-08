@@ -87,4 +87,29 @@ export const DEMO_CONVERSATIONS: Conversation[] = [
       },
     ],
   },
+  {
+    id: "demo-refusal",
+    title: "Di luar korpus (menolak)",
+    demo: true,
+    createdAt: now,
+    updatedAt: now,
+    messages: [
+      {
+        id: "demo-refusal-q",
+        role: "user",
+        content: "Apa resep rendang Padang?",
+        createdAt: now,
+      },
+      {
+        id: "demo-refusal-a",
+        role: "assistant",
+        content: "Saya tidak menemukan informasi ini di dalam dokumen yang tersedia.",
+        grounded: false,
+        refused: true,
+        citations: [],
+        sources: [],
+        createdAt: now,
+      },
+    ],
+  },
 ];
