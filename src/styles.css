@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Authentic Make Me Pulse typography */
+@font-face {
+  font-family: "Univers Ultra Cond";
+  src:
+    url("/fonts/UniversLTStd-UltraCn.woff2") format("woff2"),
+    url("/fonts/UniversLTStd-UltraCn.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Univers Thin Cond";
+  src: url("/fonts/UniversLT39-ThinUltraCn.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/Montserrat-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/Montserrat-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
 }
@@ -10,14 +45,12 @@ html,
 body,
 #root {
   height: 100%;
+  background-color: #000000;
 }
 
 body {
   margin: 0;
-  background-color: #000;
-  background-image:
-    radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.035), transparent 60%);
-  background-attachment: fixed;
+  background-color: #000000;
   color: #ffffff;
   font-family: "Montserrat", "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -32,12 +65,12 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a2a2a transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 *::-webkit-scrollbar-track {
@@ -45,15 +78,15 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #2a2a2a;
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background-color: #3d3d3d;
+  background-color: rgba(255, 255, 255, 0.35);
 }
 
 :focus-visible {
-  outline: 1px solid rgba(255, 255, 255, 0.7);
+  outline: 1px solid rgba(255, 255, 255, 0.8);
   outline-offset: 2px;
 }
 
@@ -63,30 +96,68 @@ button {
   font-family: inherit;
 }
 
-/* ---- Pulse-inspired primitives ---- */
+/* ---- Pulse Typography & Interactive Primitives ---- */
 
-.u-display {
-  font-family: "Oswald", "Arial Narrow", system-ui, sans-serif;
+.pulse-display {
+  font-family: "Univers Ultra Cond", "Arial Narrow", system-ui, sans-serif;
   text-transform: uppercase;
-  line-height: 0.92;
-  letter-spacing: 0.005em;
-  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  font-weight: 400;
 }
 
-.u-label {
+.pulse-display-thin {
+  font-family: "Univers Thin Cond", "Univers Ultra Cond", "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: 0.06em;
+  font-weight: 300;
+}
+
+.pulse-wide {
+  font-family: "Montserrat", system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.34em;
+}
+
+.pulse-label {
   font-size: 9.5px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
   text-transform: uppercase;
-  letter-spacing: 0.26em;
-  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.28em;
+  color: #686868;
 }
 
-.u-outline-text {
+.pulse-outline-text {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.45);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.42);
 }
 
+/* Pulse center-out 2px white underline (.home-underline-text) */
+.pulse-underline {
+  position: relative;
+}
+
+.pulse-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background-color: #ffffff;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pulse-underline:hover::after,
+.pulse-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Keep .u-link alias for clean hover links */
 .u-link {
   position: relative;
 }
@@ -100,7 +171,7 @@ button {
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
-  transform-origin: left;
+  transform-origin: center;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -108,29 +179,131 @@ button {
   transform: scaleX(1);
 }
 
+/* Pulse dual-layer invert button (echoes .home-restart-out / .home-restart-over) */
+.pulse-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pulse-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  transform: translateY(101%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: -1;
+}
+
+.pulse-btn:hover:not(:disabled)::before {
+  transform: translateY(0%);
+}
+
+.pulse-btn:hover:not(:disabled) {
+  color: #000000;
+  border-color: #ffffff;
+}
+
+/* Architectural reticle corner ticks */
+.pulse-reticle {
+  position: relative;
+}
+
+.pulse-reticle::before,
+.pulse-reticle::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  border-color: rgba(255, 255, 255, 0.45);
+  transition:
+    border-color 0.25s ease,
+    width 0.25s ease,
+    height 0.25s ease;
+}
+
+.pulse-reticle::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.pulse-reticle::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
+
+.pulse-reticle:focus-within::before,
+.pulse-reticle:focus-within::after,
+.pulse-reticle:hover::before,
+.pulse-reticle:hover::after {
+  border-color: #ffffff;
+  width: 12px;
+  height: 12px;
+}
+
+/* Subtle architectural grid overlay */
 .u-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-/* Heartbeat trace used as the "pulse" motif */
-.ekg path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: ekg 3.8s ease-in-out infinite;
-}
-
-@keyframes ekg {
-  0% {
-    stroke-dashoffset: 1;
-  }
-  40%,
-  60% {
-    stroke-dashoffset: 0;
-  }
+/* Equalizer bars (echoes pulse/equalizer.gif & .bt-sound) */
+@keyframes eq-dance {
+  0%,
   100% {
-    stroke-dashoffset: -1;
+    transform: scaleY(0.25);
+  }
+  25% {
+    transform: scaleY(0.95);
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+  75% {
+    transform: scaleY(0.85);
+  }
+}
+
+.pulse-eq-bar {
+  transform-origin: bottom;
+  animation: eq-dance var(--eq-dur, 1.1s) ease-in-out var(--eq-delay, 0s) infinite;
+}
+
+.pulse-eq-paused .pulse-eq-bar {
+  animation: none;
+  transform: scaleY(0.18);
+  transition: transform 0.25s ease;
+}
+
+/* Delicate diamond hairline divider */
+.pulse-hairline {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22) 20%,
+    rgba(255, 255, 255, 0.22) 80%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-eq-bar,
+  .animate-fade-up,
+  .animate-pulse-ring,
+  .animate-blink,
+  .animate-scan-x,
+  .animate-slow-spin {
+    animation: none !important;
   }
 }

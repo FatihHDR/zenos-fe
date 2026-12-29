@@ -1,64 +1,80 @@
+import { Equalizer } from "./Equalizer";
 import { Icon } from "./Icon";
 import { StatusPill, type Status } from "./StatusPill";
 import { useChat } from "@/lib/chatStore";
+import { usePulse } from "@/lib/pulseContext";
 import { navigate } from "@/lib/router";
 
 export function TopBar({
   title,
   subtitle,
+  index,
   status,
   onMenu,
   showNewChat = false,
 }: {
   title: string;
   subtitle?: string;
+  index: string;
   status: Status;
   onMenu: () => void;
   showNewChat?: boolean;
 }) {
-  const { newChat } = useChat();
+  const { setActiveId } = useChat();
+  const { ambientAudio, toggleAmbientAudio, triggerRipple } = usePulse();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-black/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-white/[0.09] bg-black/65 backdrop-blur-md">
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
         <button
           type="button"
           onClick={onMenu}
-          className="grid h-9 w-9 place-items-center border border-white/15 text-white/60 transition-colors hover:border-white/40 hover:text-white lg:hidden"
+          className="grid h-9 w-9 place-items-center border border-white/20 text-white/70 transition-colors hover:bg-white hover:text-black lg:hidden"
           aria-label="Buka menu"
         >
           <Icon name="menu" size={16} />
         </button>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2.5">
-            <span className="hidden text-[9px] uppercase tracking-[0.3em] text-white/30 sm:inline">
-              Zenos
+          <div className="flex items-center gap-3">
+            <span className="hidden font-mono text-[9px] tracking-[0.26em] text-[#686868] sm:inline">
+              {index}
             </span>
-            <span className="hidden text-white/20 sm:inline">/</span>
-            <h1 className="truncate font-display text-[19px] uppercase leading-none tracking-[0.04em] text-white">
+            <span className="hidden h-1 w-1 rotate-45 bg-white/40 sm:inline-block" />
+            <h1 className="truncate pulse-display text-[23px] leading-none tracking-[0.08em] text-white sm:text-[26px]">
               {title}
             </h1>
           </div>
           {subtitle && (
-            <p className="mt-1 truncate text-[10px] uppercase tracking-[0.16em] text-white/30">
+            <p className="mt-1 truncate text-[9px] uppercase tracking-[0.24em] text-[#686868]">
               {subtitle}
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleAmbientAudio}
+            title={ambientAudio ? "Matikan ambient pulse" : "Aktifkan ambient pulse"}
+            className="inline-flex h-8 items-center gap-2 border border-white/15 px-2.5 text-[8.5px] uppercase tracking-[0.22em] text-white/60 transition-colors hover:border-white/50 hover:text-white lg:hidden"
+          >
+            <Equalizer active={ambientAudio} bars={4} />
+          </button>
+
           <StatusPill status={status} compact />
+
           {showNewChat && (
             <button
               type="button"
               onClick={() => {
-                newChat();
+                setActiveId(null);
                 navigate("/ask");
+                triggerRipple();
               }}
-              className="hidden items-center gap-2 border border-white/20 px-3 py-2 text-[9.5px] font-medium uppercase tracking-[0.2em] text-white/70 transition-colors hover:bg-white hover:text-black sm:inline-flex"
+              className="pulse-btn hidden items-center gap-2 border border-white/25 px-3.5 py-1.5 text-[9px] font-medium uppercase tracking-[0.24em] text-white/80 sm:inline-flex"
             >
-              <Icon name="plus" size={12} />
+              <Icon name="plus" size={11} />
               Baru
             </button>
           )}

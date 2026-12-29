@@ -34,7 +34,7 @@ export function AnswerContent({
     ) ?? sources?.find((s) => s.source_name === sourceName);
 
   return (
-    <div className="text-[14px] leading-[1.8] text-white/75 [overflow-wrap:anywhere]">
+    <div className="text-[13.5px] leading-[1.88] text-white/80 [overflow-wrap:anywhere]">
       {segments.map((seg, i) => {
         if (seg.type === "text") {
           return (
@@ -45,7 +45,7 @@ export function AnswerContent({
         }
         const match = findSource(seg.source, seg.page);
         const base =
-          "mx-0.5 inline-flex translate-y-[-1px] items-center gap-1 border px-1.5 py-0.5 align-baseline text-[9px] uppercase tracking-[0.12em] leading-none transition-colors";
+          "mx-1 inline-flex translate-y-[-1px] items-center gap-1.5 border px-2 py-[3px] align-baseline text-[8.5px] font-medium uppercase tracking-[0.18em] leading-none transition-all duration-200";
         if (match && onOpenSource) {
           return (
             <button
@@ -53,23 +53,23 @@ export function AnswerContent({
               type="button"
               onClick={() => onOpenSource(match)}
               title={`${seg.source} · halaman ${seg.page} — klik untuk lihat sumber`}
-              className={`${base} border-white/40 text-white hover:bg-white hover:text-black`}
+              className={`${base} border-white/45 bg-white/[0.05] text-white hover:border-white hover:bg-white hover:text-black`}
             >
               <span className="h-1 w-1 rotate-45 bg-current" />
               {docLabel(seg.source)}
-              <span className="opacity-60">· Pg {seg.page}</span>
+              <span className="font-mono opacity-65">PG {seg.page}</span>
             </button>
           );
         }
         return (
           <span
             key={i}
-            className={`${base} border-white/10 text-white/40`}
+            className={`${base} border-white/15 text-white/45`}
             title={seg.raw}
           >
             <span className="h-1 w-1 rotate-45 bg-current" />
             {docLabel(seg.source)}
-            <span className="opacity-60">· Pg {seg.page}</span>
+            <span className="font-mono opacity-60">PG {seg.page}</span>
           </span>
         );
       })}

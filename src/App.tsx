@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { BottomHud } from "@/components/BottomHud";
+import { PulseCursor } from "@/components/PulseCursor";
+import { PulseStage } from "@/components/PulseStage";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 import type { Status } from "@/components/StatusPill";
@@ -10,12 +13,40 @@ import { LibraryPage } from "@/pages/LibraryPage";
 import { SystemPage } from "@/pages/SystemPage";
 import { AboutPage } from "@/pages/AboutPage";
 
-const META: Record<Route, { title: string; subtitle: string; newChat: boolean }> = {
-  ask: { title: "Tanya Jawab", subtitle: "Chat bersitasi atas korpus terindeks", newChat: true },
-  search: { title: "Eksplorasi", subtitle: "Hybrid retrieval & cross-encoder reranking", newChat: false },
-  library: { title: "Korpus", subtitle: "3 dokumen · 223 chunk · ~101k token", newChat: false },
-  system: { title: "Sistem", subtitle: "Status & konfigurasi API", newChat: false },
-  about: { title: "Tentang", subtitle: "Cara kerja Hybrid RAG Zenos", newChat: false },
+const META: Record<
+  Route,
+  { index: string; title: string; subtitle: string; newChat: boolean }
+> = {
+  ask: {
+    index: "01",
+    title: "Tanya Jawab",
+    subtitle: "Chat bersitasi atas korpus terindeks",
+    newChat: true,
+  },
+  search: {
+    index: "02",
+    title: "Eksplorasi",
+    subtitle: "Hybrid retrieval & cross-encoder reranking",
+    newChat: false,
+  },
+  library: {
+    index: "03",
+    title: "Korpus",
+    subtitle: "3 dokumen · 223 chunk · ~101k token",
+    newChat: false,
+  },
+  system: {
+    index: "04",
+    title: "Sistem",
+    subtitle: "Status & konfigurasi API live",
+    newChat: false,
+  },
+  about: {
+    index: "05",
+    title: "Tentang",
+    subtitle: "Arsitektur & evaluasi Hybrid RAG Zenos",
+    newChat: false,
+  },
 };
 
 export function App() {
@@ -23,7 +54,8 @@ export function App() {
   const { health, error, loading } = useHealth();
   const [navOpen, setNavOpen] = useState(false);
 
-  const status: Status = loading && !health ? "loading" : error || !health ? "offline" : "online";
+  const status: Status =
+    loading && !health ? "loading" : error || !health ? "offline" : "online";
   const meta = META[route];
 
   useEffect(() => {
@@ -31,7 +63,11 @@ export function App() {
   }, [route]);
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
+    <div className="relative flex h-[100dvh] overflow-hidden bg-black text-white">
+      {/* Interactive 3D-parallax Pulse sacred geometry & film grain stage */}
+      <PulseStage />
+      <PulseCursor />
+
       <Sidebar
         route={route}
         open={navOpen}
@@ -46,18 +82,20 @@ export function App() {
           type="button"
           aria-label="Tutup menu"
           onClick={() => setNavOpen(false)}
-          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-black/65 backdrop-blur-sm lg:hidden"
         />
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <TopBar
+          index={meta.index}
           title={meta.title}
           subtitle={meta.subtitle}
           status={status}
           onMenu={() => setNavOpen(true)}
           showNewChat={meta.newChat}
         />
+
         <main className="relative min-h-0 flex-1 overflow-y-auto">
           {route === "ask" && <AskPage />}
           {route === "search" && <ExplorePage initialQuery={params.get("q") ?? ""} />}
@@ -65,6 +103,8 @@ export function App() {
           {route === "system" && <SystemPage />}
           {route === "about" && <AboutPage />}
         </main>
+
+        <BottomHud />
       </div>
     </div>
   );

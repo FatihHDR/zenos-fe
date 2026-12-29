@@ -17,7 +17,7 @@ interface ChatStoreValue {
   conversations: Conversation[];
   activeId: string | null;
   active: Conversation | null;
-  setActiveId: (id: string) => void;
+  setActiveId: (id: string | null) => void;
   newChat: () => string;
   deleteChat: (id: string) => void;
   setMessages: (
@@ -48,10 +48,8 @@ function mergeDemo(stored: Conversation[]): Conversation[] {
 
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [conversations, setConversations] = useState<Conversation[]>(() => mergeDemo(load()));
-  const [activeId, setActiveIdState] = useState<string | null>(() => {
-    const list = mergeDemo(load());
-    return list[0]?.id ?? null;
-  });
+  // Land on the Pulse hero stage by default; demo chats remain 1 click away.
+  const [activeId, setActiveIdState] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -100,7 +98,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setActiveIdState((prev) => (prev === id ? null : prev));
   }, []);
 
-  const setActiveId = useCallback((id: string) => {
+  const setActiveId = useCallback((id: string | null) => {
     setActiveIdState(id);
   }, []);
 
