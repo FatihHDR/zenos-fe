@@ -297,8 +297,101 @@ button {
   );
 }
 
+/* ---- Make Me Pulse Digital Glitch Primitives ---- */
+
+@keyframes glitch-tear-1 {
+  0%,
+  100% {
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    clip-path: inset(12% 0 68% 0);
+    transform: translate3d(-10px, 0, 0);
+  }
+  28% {
+    clip-path: inset(48% 0 28% 0);
+    transform: translate3d(12px, 0, 0);
+  }
+  44% {
+    clip-path: inset(76% 0 6% 0);
+    transform: translate3d(-6px, 0, 0) scaleX(-1);
+  }
+  60% {
+    clip-path: inset(26% 0 56% 0);
+    transform: translate3d(8px, 0, 0);
+  }
+  75% {
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes glitch-tear-2 {
+  0%,
+  100% {
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    clip-path: inset(62% 0 18% 0);
+    transform: translate3d(14px, 0, 0);
+  }
+  36% {
+    clip-path: inset(8% 0 74% 0);
+    transform: translate3d(-12px, 0, 0);
+  }
+  54% {
+    clip-path: inset(38% 0 42% 0);
+    transform: translate3d(7px, 0, 0);
+  }
+  72% {
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes glitch-flash-bar {
+  0% {
+    opacity: 0;
+    transform: translateY(-20vh) scaleX(0.6);
+  }
+  25% {
+    opacity: 0.9;
+    transform: translateY(15vh) scaleX(1.05);
+  }
+  55% {
+    opacity: 0.65;
+    transform: translateY(55vh) scaleX(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(95vh) scaleX(1);
+  }
+}
+
+.pulse-glitch-slice-a {
+  animation: glitch-tear-1 0.34s steps(2, end) both;
+}
+
+.pulse-glitch-slice-b {
+  animation: glitch-tear-2 0.3s steps(2, end) both;
+}
+
+.pulse-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pulse-eq-bar,
+  .pulse-glitch-slice-a,
+  .pulse-glitch-slice-b,
   .animate-fade-up,
   .animate-pulse-ring,
   .animate-blink,

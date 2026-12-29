@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BottomHud } from "@/components/BottomHud";
 import { FloatingNav } from "@/components/FloatingNav";
+import { GlitchOverlay } from "@/components/GlitchOverlay";
 import { PulseCursor } from "@/components/PulseCursor";
 import { PulseStage } from "@/components/PulseStage";
 import { ThreadDrawer } from "@/components/ThreadDrawer";
@@ -32,6 +33,7 @@ export function App() {
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black text-white">
       {/* Full-bleed 5-chapter interactive 3D Make Me Pulse canvas */}
       <PulseStage />
+      <GlitchOverlay />
       <PulseCursor />
 
       {/* Frameless floating corner & chapter chrome */}

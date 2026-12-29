@@ -1,3 +1,4 @@
+import { GlitchText } from "@/components/GlitchText";
 import { useChat } from "@/lib/chatStore";
 import { usePulse } from "@/lib/pulseContext";
 import { navigate, type Route } from "@/lib/router";
@@ -47,7 +48,7 @@ export function FloatingNav({
       >
         <span className="h-2 w-2 rotate-45 bg-white transition-transform duration-500 group-hover:rotate-[135deg]" />
         <span className="text-[11px] font-bold uppercase leading-none tracking-[0.46em] text-white">
-          ZENOS
+          <GlitchText text="ZENOS" onHover />
         </span>
       </button>
 
@@ -77,7 +78,7 @@ export function FloatingNav({
               >
                 {ch.idx}
               </span>
-              <span>{ch.label}</span>
+              <GlitchText text={ch.label} onHover />
             </button>
           );
         })}

@@ -3,6 +3,7 @@ import { CORPUS_DOCS, CORPUS_TOTALS } from "@/data/content";
 import { cn, formatNumber } from "@/lib/format";
 import { usePulse } from "@/lib/pulseContext";
 import { navigate } from "@/lib/router";
+import { GlitchText } from "@/components/GlitchText";
 import { Icon } from "@/components/Icon";
 
 const WATERMARKS: Record<string, string> = {
@@ -50,7 +51,13 @@ export function LibraryPage() {
           key={doc.id}
           className="animate-fade-in pulse-display-thin pulse-outline-text whitespace-nowrap text-[clamp(120px,24vw,340px)] leading-none opacity-35"
         >
-          {WATERMARKS[doc.id] ?? "CORPUS"}
+          <GlitchText
+            text={WATERMARKS[doc.id] ?? "CORPUS"}
+            intro
+            ambient
+            triggerKey={doc.id}
+            staggerMs={40}
+          />
         </span>
       </div>
 

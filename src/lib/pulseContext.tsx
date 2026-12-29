@@ -21,6 +21,8 @@ interface PulseContextValue {
   setHoldProgress: (value: number) => void;
   rippleCount: number;
   triggerRipple: () => void;
+  glitchCount: number;
+  triggerGlitch: () => void;
   ambientAudio: boolean;
   toggleAmbientAudio: () => void;
 }
@@ -88,11 +90,17 @@ export function PulseProvider({ children }: { children: ReactNode }) {
   const [heroMode, setHeroMode] = useState(true);
   const [holdProgress, setHoldProgress] = useState(0);
   const [rippleCount, setRippleCount] = useState(0);
+  const [glitchCount, setGlitchCount] = useState(0);
   const [ambientAudio, setAmbientAudio] = useState(false);
   const rigRef = useRef<AmbientRig | null>(null);
 
+  const triggerGlitch = useCallback(() => {
+    setGlitchCount((c) => c + 1);
+  }, []);
+
   const triggerRipple = useCallback(() => {
     setRippleCount((c) => c + 1);
+    setGlitchCount((c) => c + 1);
   }, []);
 
   const toggleAmbientAudio = useCallback(() => {
@@ -155,6 +163,8 @@ export function PulseProvider({ children }: { children: ReactNode }) {
       setHoldProgress,
       rippleCount,
       triggerRipple,
+      glitchCount,
+      triggerGlitch,
       ambientAudio,
       toggleAmbientAudio,
     }),
@@ -165,6 +175,8 @@ export function PulseProvider({ children }: { children: ReactNode }) {
       holdProgress,
       rippleCount,
       triggerRipple,
+      glitchCount,
+      triggerGlitch,
       ambientAudio,
       toggleAmbientAudio,
     ],

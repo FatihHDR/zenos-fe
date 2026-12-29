@@ -122,7 +122,7 @@ function createNoiseTile(size = 180): HTMLCanvasElement {
  */
 export function PulseStage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const { scene, busy, heroMode, holdProgress, rippleCount } = usePulse();
+  const { scene, busy, heroMode, holdProgress, rippleCount, glitchCount } = usePulse();
 
   const stateRef = useRef<{
     scene: Route;
@@ -133,6 +133,8 @@ export function PulseStage() {
 
   const ripplesRef = useRef<Ripple[]>([]);
   const prevRippleCount = useRef(rippleCount);
+  const prevGlitchCount = useRef(glitchCount);
+  const glitchSpikeRef = useRef(0);
   const cameraPunchRef = useRef(0);
   const prevSceneRef = useRef<Route>(scene);
 
@@ -140,6 +142,7 @@ export function PulseStage() {
     if (scene !== prevSceneRef.current) {
       prevSceneRef.current = scene;
       cameraPunchRef.current = 1;
+      glitchSpikeRef.current = 1;
     }
     stateRef.current = { scene, busy, heroMode, holdProgress };
   }, [scene, busy, heroMode, holdProgress]);
@@ -151,6 +154,13 @@ export function PulseStage() {
       if (ripplesRef.current.length > 6) ripplesRef.current.shift();
     }
   }, [rippleCount]);
+
+  useEffect(() => {
+    if (glitchCount !== prevGlitchCount.current) {
+      prevGlitchCount.current = glitchCount;
+      glitchSpikeRef.current = 1;
+    }
+  }, [glitchCount]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -236,6 +246,8 @@ export function PulseStage() {
     let grainShiftY = 0;
     let focusIntensity = stateRef.current.heroMode ? 1.0 : 0.42;
     let diamondProgress = 0;
+    let glitchAmp = 0;
+    let nextAmbientGlitch = performance.now() + 2600;
 
     // Exact Pulse Home Z-layers — crisp luminous strokes
     const CIRCLES = [
@@ -634,6 +646,80 @@ export function PulseStage() {
         ctx.fillStyle = noisePattern;
         ctx.fillRect(-grainShiftX, -grainShiftY, width + 180, height + 180);
         ctx.restore();
+      }
+
+      // ================================================================
+      // DIGITAL GLITCH PASS: Chromatic RGB Echo + Horizontal Slice Tearing
+      // (Echoes THREE.DigitalGlitch + bgGlitch/fgGlitch in pulse/script.src.js)
+      // ================================================================
+      if (!prefersReduced) {
+        if (now >= nextAmbientGlitch) {
+          glitchSpikeRef.current = Math.max(glitchSpikeRef.current, 0.55 + Math.random() * 0.35);
+          nextAmbientGlitch = now + 2600 + Math.random() * 3800;
+        }
+        glitchSpikeRef.current *= 0.87;
+        const targetGlitch = Math.max(
+          glitchSpikeRef.current,
+          hold > 0.15 ? hold * 0.92 : 0,
+          isBusy ? 0.24 : 0,
+        );
+        glitchAmp += (targetGlitch - glitchAmp) * 0.28;
+
+        if (glitchAmp > 0.08 && canvas.width > 0 && canvas.height > 0) {
+          // 1. Chromatic RGB split echo rings around focal center
+          const rgbShift = (4 + glitchAmp * 16) * (Math.random() > 0.5 ? 1 : -1);
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          ctx.beginPath();
+          ctx.arc(cx + rgbShift, cy - rgbShift * 0.25, unit * 0.78 * expand, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 24, 76, ${(0.24 * glitchAmp * focusIntensity).toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx - rgbShift, cy + rgbShift * 0.25, unit * 0.78 * expand, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(0, 240, 255, ${(0.24 * glitchAmp * focusIntensity).toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+
+          // 2. Horizontal slice displacement tearing directly on the rendered canvas
+          const sliceCount = Math.floor(2 + glitchAmp * 5);
+          for (let s = 0; s < sliceCount; s++) {
+            const sy = Math.floor(Math.random() * height);
+            const sh = Math.floor(3 + Math.random() * (14 + glitchAmp * 26));
+            const dx = (Math.random() - 0.5) * (18 + glitchAmp * 46);
+            if (sy + sh < height) {
+              ctx.drawImage(
+                canvas,
+                0,
+                Math.floor(sy * dpr),
+                canvas.width,
+                Math.floor(sh * dpr),
+                dx,
+                sy,
+                width,
+                sh,
+              );
+            }
+          }
+
+          // 3. Brief high-contrast digital snow / scanline flecks
+          const fleckCount = Math.floor(4 + glitchAmp * 12);
+          for (let f = 0; f < fleckCount; f++) {
+            const fx = Math.random() * width;
+            const fy = Math.random() * height;
+            const fw = 12 + Math.random() * 80 * glitchAmp;
+            const tone =
+              f % 4 === 0
+                ? "rgba(0, 240, 255, 0.28)"
+                : f % 4 === 1
+                  ? "rgba(255, 24, 76, 0.28)"
+                  : "rgba(255, 255, 255, 0.26)";
+            ctx.fillStyle = tone;
+            ctx.fillRect(fx, fy, fw, 1.2);
+          }
+        }
       }
 
       if (!prefersReduced) {

@@ -7,6 +7,7 @@ import { uid } from "@/lib/format";
 import { DEMO_CONVERSATIONS } from "@/data/demoChats";
 import { AnswerContent } from "@/components/AnswerContent";
 import { Equalizer } from "@/components/Equalizer";
+import { GlitchText } from "@/components/GlitchText";
 import { Icon } from "@/components/Icon";
 import { PulseLockup } from "@/components/PulseLockup";
 import { SourceDrawer } from "@/components/SourceDrawer";
@@ -192,12 +193,16 @@ function ClickHoldDemo({ onTrigger }: { onTrigger: () => void }) {
       className="group relative inline-flex select-none items-center justify-center py-1.5 text-[11px] font-medium uppercase tracking-[0.38em] text-white"
     >
       {ready ? (
-        <span className="bg-white px-5 py-1 font-bold text-black">READY</span>
+        <span className="bg-white px-5 py-1 font-bold text-black">
+          <GlitchText text="READY" intro staggerMs={25} />
+        </span>
       ) : holding ? (
-        <span className="bg-white px-5 py-1 font-bold text-black">HOLD</span>
+        <span className="bg-white px-5 py-1 font-bold text-black">
+          <GlitchText text="HOLD" intro staggerMs={25} />
+        </span>
       ) : (
         <span className="pulse-underline text-white/85 group-hover:text-white">
-          CLICK &amp; HOLD
+          <GlitchText text="CLICK & HOLD" onHover />
         </span>
       )}
     </button>
@@ -458,7 +463,7 @@ export function AskPage({ onOpenThreads }: { onOpenThreads: () => void }) {
                 <span className="h-px flex-1 bg-white/15" />
               </div>
               <h2 className="mt-4 pulse-display-thin text-[clamp(32px,5.5vw,56px)] leading-[0.96] text-white">
-                {m.content}
+                <GlitchText text={m.content} intro staggerMs={12} />
               </h2>
             </div>
           ) : (
