@@ -1,143 +1,201 @@
-import { CORPUS_DOCS, CORPUS_TOTALS, type CorpusDoc } from "@/data/content";
-import { formatNumber } from "@/lib/format";
+import { useState } from "react";
+import { CORPUS_DOCS, CORPUS_TOTALS } from "@/data/content";
+import { cn, formatNumber } from "@/lib/format";
 import { usePulse } from "@/lib/pulseContext";
 import { navigate } from "@/lib/router";
-import { Icon, type IconName } from "@/components/Icon";
+import { Icon } from "@/components/Icon";
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="px-3 py-2.5">
-      <p className="pulse-display text-[24px] leading-none text-white">{value}</p>
-      <p className="mt-1.5 text-[8px] uppercase tracking-[0.22em] text-[#686868]">{label}</p>
-    </div>
-  );
-}
+const WATERMARKS: Record<string, string> = {
+  legal_uu_pdp_2022: "UU PDP",
+  os_virtual_memory: "MEMORY",
+  os_paging_overview: "PAGING",
+};
 
-function DocCard({ doc, index }: { doc: CorpusDoc; index: number }) {
+const QUERY_SEEDS: Record<string, string> = {
+  legal_uu_pdp_2022: "asas pelindungan data pribadi",
+  os_virtual_memory: "translation lookaside buffer",
+  os_paging_overview: "paging address translation",
+};
+
+/**
+ * Chapter 03 — Full-Screen Interactive Typographic Exhibition ("Dream Big").
+ * Replaces generic 3-card grids with a kinetic monumental index + giant ghosted watermark.
+ */
+export function LibraryPage() {
   const { triggerRipple } = usePulse();
-  const icon: IconName = doc.kind === "pdf" ? "file" : "library";
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const doc = CORPUS_DOCS[selectedIndex] ?? CORPUS_DOCS[0];
+
+  const selectDoc = (idx: number) => {
+    if (idx !== selectedIndex) {
+      setSelectedIndex(idx);
+      triggerRipple();
+    }
+  };
 
   const exploreDoc = () => {
     triggerRipple();
-    const seed =
-      doc.id === "legal_uu_pdp_2022"
-        ? "asas pelindungan data pribadi"
-        : doc.id === "os_virtual_memory"
-          ? "translation lookaside buffer"
-          : "paging address translation";
+    const seed = QUERY_SEEDS[doc.id] ?? doc.title;
     navigate(`/search?q=${encodeURIComponent(seed)}`);
   };
 
   return (
-    <article className="pulse-reticle group flex flex-col bg-black/75 p-6 backdrop-blur-md transition-colors duration-300 hover:bg-black/90">
-      <div className="flex items-start justify-between gap-3">
-        <span className="pulse-display-thin text-[48px] leading-none text-white/25 transition-colors duration-300 group-hover:text-white">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <span className="bg-white px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.22em] text-black">
-          {doc.language}
-        </span>
-      </div>
-
-      <div className="mt-4 flex items-center gap-2 text-[#686868]">
-        <Icon name={icon} size={13} />
-        <span className="text-[8.5px] uppercase tracking-[0.28em]">{doc.kind}</span>
-      </div>
-
-      <h3 className="mt-2.5 pulse-display text-[24px] leading-[1.05] text-white">
-        {doc.title}
-      </h3>
-      <p className="mt-1.5 break-all font-mono text-[9px] text-[#686868]">{doc.name}</p>
-      <p className="mt-4 flex-1 text-[11.5px] leading-[1.85] text-white/60">{doc.description}</p>
-
-      <div className="mt-5 grid grid-cols-3 divide-x divide-white/10 border-y border-white/10">
-        <Stat label="Halaman" value={formatNumber(doc.pages)} />
-        <Stat label="Chunk" value={formatNumber(doc.chunks)} />
-        <Stat label="Token" value={`${(doc.tokens / 1000).toFixed(1)}k`} />
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        {doc.tags.map((t) => (
-          <span
-            key={t}
-            className="border border-white/15 px-2 py-0.5 text-[8px] uppercase tracking-[0.16em] text-white/55"
-          >
-            {t.trim()}
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/10 pt-3.5">
-        <p className="flex items-center gap-1.5 text-[8px] uppercase tracking-[0.16em] text-[#686868]">
-          <Icon name="shield" size={10} />
-          <span className="line-clamp-1">{doc.license}</span>
-        </p>
-        <button
-          type="button"
-          onClick={exploreDoc}
-          className="pulse-underline shrink-0 text-[8.5px] font-medium uppercase tracking-[0.24em] text-white/80 hover:text-white"
+    <div className="relative flex min-h-[100dvh] w-full flex-col justify-center overflow-hidden px-5 pb-28 pt-24 sm:px-10 sm:pt-28">
+      {/* Giant edge-to-edge outlined ghost watermark reacting to active document */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
+      >
+        <span
+          key={doc.id}
+          className="animate-fade-in pulse-display-thin pulse-outline-text whitespace-nowrap text-[clamp(120px,24vw,340px)] leading-none opacity-35"
         >
-          Eksplorasi →
-        </button>
-      </div>
-    </article>
-  );
-}
-
-export function LibraryPage() {
-  return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <div className="animate-fade-up">
-        <p className="flex items-center gap-2.5 text-[9px] uppercase tracking-[0.34em] text-[#686868]">
-          <span className="h-1.5 w-1.5 rotate-45 bg-white" />
-          Korpus Terindeks
-        </p>
-        <h2 className="mt-4 pulse-display-thin text-[clamp(44px,8vw,82px)] leading-[0.9] text-white">
-          Tiga Dokumen <span className="pulse-outline-text">Sumber</span>
-        </h2>
-        <p className="mt-4 max-w-2xl text-[12px] leading-[1.9] text-white/55">
-          Semua jawaban Zenos dibatasi secara ketat hanya pada koleksi terindeks ini. Korpus
-          sengaja lintas bahasa — regulasi hukum Indonesia dan korpus teknis sistem operasi
-          berbahasa Inggris.
-        </p>
+          {WATERMARKS[doc.id] ?? "CORPUS"}
+        </span>
       </div>
 
-      {/* Monumental Pulse KPI Monolith */}
-      <div className="mt-8 grid grid-cols-2 gap-px border border-white/15 bg-white/10 sm:grid-cols-4">
-        {[
-          { label: "Dokumen", value: String(CORPUS_TOTALS.docs).padStart(2, "0") },
-          { label: "Halaman", value: formatNumber(CORPUS_TOTALS.pages) },
-          { label: "Chunk", value: formatNumber(CORPUS_TOTALS.chunks) },
-          { label: "Token", value: `${(CORPUS_TOTALS.tokens / 1000).toFixed(0)}K` },
-        ].map((s) => (
-          <div key={s.label} className="bg-black/80 p-5 backdrop-blur-md">
-            <p className="pulse-display-thin text-[clamp(34px,5vw,52px)] leading-none text-white">
-              {s.value}
-            </p>
-            <p className="mt-2.5 text-[8.5px] uppercase tracking-[0.26em] text-[#686868]">
-              {s.label}
-            </p>
+      <div className="relative z-10 mx-auto w-full max-w-5xl">
+        {/* Top whisper telemetry bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+          <p className="flex items-center gap-3 text-[9px] uppercase tracking-[0.38em] text-[#686868]">
+            <span className="h-1.5 w-1.5 rotate-45 bg-white" />
+            03 ◇ Indexed Corpus Exhibition
+          </p>
+          <div className="flex items-center gap-6 font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/60">
+            <span>
+              <b className="text-white">{String(CORPUS_TOTALS.docs).padStart(2, "0")}</b> Docs
+            </span>
+            <span>
+              <b className="text-white">{formatNumber(CORPUS_TOTALS.pages)}</b> Pages
+            </span>
+            <span>
+              <b className="text-white">{formatNumber(CORPUS_TOTALS.chunks)}</b> Chunks
+            </span>
+            <span>
+              <b className="text-white">{(CORPUS_TOTALS.tokens / 1000).toFixed(0)}K</b> Tokens
+            </span>
           </div>
-        ))}
-      </div>
+        </div>
 
-      <div className="mt-5 grid gap-px border border-white/15 bg-white/10 md:grid-cols-3">
-        {CORPUS_DOCS.map((doc, i) => (
-          <DocCard key={doc.id} doc={doc} index={i} />
-        ))}
-      </div>
+        {/* Interactive Split Stage: Monumental Index (Left) + Frameless Spec Monolith (Right) */}
+        <div className="mt-10 grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          {/* Monumental Interactive Index */}
+          <div className="divide-y divide-white/15 border-y border-white/15">
+            {CORPUS_DOCS.map((item, idx) => {
+              const active = idx === selectedIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onMouseEnter={() => selectDoc(idx)}
+                  onClick={() => selectDoc(idx)}
+                  className={cn(
+                    "group flex w-full items-baseline gap-5 py-6 text-left transition-all duration-300",
+                    active ? "pl-3 opacity-100" : "opacity-45 hover:pl-2 hover:opacity-85",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "pulse-display-thin text-[40px] leading-none transition-colors sm:text-[56px]",
+                      active ? "text-white" : "text-white/40",
+                    )}
+                  >
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block pulse-display text-[clamp(28px,4.2vw,52px)] leading-[0.95] text-white">
+                      {item.title}
+                    </span>
+                    <span className="mt-2 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.22em] text-[#686868]">
+                      <span>{item.kind}</span>
+                      <span>◇</span>
+                      <span>{item.language}</span>
+                      <span>◇</span>
+                      <span>{formatNumber(item.chunks)} chunks</span>
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      "h-2 w-2 shrink-0 rotate-45 transition-all duration-300",
+                      active ? "scale-100 bg-white" : "scale-0 bg-white/40",
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
 
-      <div className="mt-6 flex items-start gap-3.5 border border-white/10 bg-black/70 p-4 backdrop-blur-md">
-        <Icon name="globe" size={14} className="mt-0.5 shrink-0 text-white/45" />
-        <p className="text-[10.5px] leading-[1.85] text-white/50">
-          <span className="font-semibold uppercase tracking-[0.14em] text-white/85">
-            Atribusi.
-          </span>{" "}
-          UU No. 27/2022 adalah peraturan perundang-undangan yang tidak dilindungi hak cipta (UU
-          No. 28/2014 Pasal 42). Artikel Wikipedia berlisensi CC BY-SA 4.0 dengan daftar URL
-          tertanam di header file korpus. Qdrant (Apache-2.0), BGE-M3 &amp; bge-reranker (MIT),
-          FastAPI (MIT).
-        </p>
+          {/* Active Document Frameless Spec Readout */}
+          <div
+            key={doc.id}
+            className="animate-fade-up border-l border-white/25 bg-black/55 py-2 pl-6 backdrop-blur-[2px] sm:pl-8"
+          >
+            <div className="flex items-center gap-3">
+              <span className="bg-white px-2.5 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.26em] text-black">
+                {doc.language}
+              </span>
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#686868]">
+                {doc.name}
+              </span>
+            </div>
+
+            <p className="mt-5 text-[13px] leading-[1.9] text-white/80">{doc.description}</p>
+
+            {/* Monumental metrics */}
+            <div className="mt-7 grid grid-cols-3 gap-4 border-y border-white/15 py-5">
+              <div>
+                <p className="pulse-display-thin text-[42px] leading-none text-white">
+                  {formatNumber(doc.pages)}
+                </p>
+                <p className="mt-2 text-[8.5px] uppercase tracking-[0.26em] text-[#686868]">
+                  Halaman
+                </p>
+              </div>
+              <div>
+                <p className="pulse-display-thin text-[42px] leading-none text-white">
+                  {formatNumber(doc.chunks)}
+                </p>
+                <p className="mt-2 text-[8.5px] uppercase tracking-[0.26em] text-[#686868]">
+                  Chunk
+                </p>
+              </div>
+              <div>
+                <p className="pulse-display-thin text-[42px] leading-none text-white">
+                  {(doc.tokens / 1000).toFixed(1)}K
+                </p>
+                <p className="mt-2 text-[8.5px] uppercase tracking-[0.26em] text-[#686868]">
+                  Token
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-3">
+              {doc.tags.map((t) => (
+                <span
+                  key={t}
+                  className="text-[8.5px] uppercase tracking-[0.26em] text-white/50"
+                >
+                  ◇ {t.trim()}
+                </span>
+              ))}
+            </div>
+
+            <p className="mt-4 text-[9px] uppercase tracking-[0.18em] text-[#686868]">
+              {doc.license}
+            </p>
+
+            <div className="mt-7 flex items-center gap-5">
+              <button
+                type="button"
+                onClick={exploreDoc}
+                className="pulse-btn inline-flex items-center gap-3 border border-white/40 px-5 py-2.5 text-[9.5px] font-semibold uppercase tracking-[0.28em] text-white"
+              >
+                Eksplorasi Chunk
+                <Icon name="arrow-right" size={13} />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

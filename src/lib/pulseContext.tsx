@@ -8,8 +8,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { Route } from "@/lib/router";
 
 interface PulseContextValue {
+  scene: Route;
+  setScene: (scene: Route) => void;
   busy: boolean;
   setBusy: (value: boolean) => void;
   heroMode: boolean;
@@ -46,17 +49,16 @@ function createAmbientRig(): AmbientRig | null {
 
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.value = 260;
-    filter.Q.value = 1.4;
+    filter.frequency.value = 280;
+    filter.Q.value = 1.6;
 
     const lfo = ctx.createOscillator();
     const lfoGain = ctx.createGain();
-    lfo.frequency.value = 0.18;
-    lfoGain.gain.value = 75;
+    lfo.frequency.value = 0.16;
+    lfoGain.gain.value = 90;
     lfo.connect(lfoGain);
     lfoGain.connect(filter.frequency);
 
-    // Warm dark monochrome fifth + octave drone (C2, G2, D3)
     const freqs = [65.41, 98.0, 146.83];
     const oscs = freqs.map((freq, idx) => {
       const osc = ctx.createOscillator();
@@ -81,8 +83,9 @@ function createAmbientRig(): AmbientRig | null {
 }
 
 export function PulseProvider({ children }: { children: ReactNode }) {
+  const [scene, setScene] = useState<Route>("ask");
   const [busy, setBusy] = useState(false);
-  const [heroMode, setHeroMode] = useState(false);
+  const [heroMode, setHeroMode] = useState(true);
   const [holdProgress, setHoldProgress] = useState(0);
   const [rippleCount, setRippleCount] = useState(0);
   const [ambientAudio, setAmbientAudio] = useState(false);
@@ -142,6 +145,8 @@ export function PulseProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<PulseContextValue>(
     () => ({
+      scene,
+      setScene,
       busy,
       setBusy,
       heroMode,
@@ -153,7 +158,16 @@ export function PulseProvider({ children }: { children: ReactNode }) {
       ambientAudio,
       toggleAmbientAudio,
     }),
-    [busy, heroMode, holdProgress, rippleCount, triggerRipple, ambientAudio, toggleAmbientAudio],
+    [
+      scene,
+      busy,
+      heroMode,
+      holdProgress,
+      rippleCount,
+      triggerRipple,
+      ambientAudio,
+      toggleAmbientAudio,
+    ],
   );
 
   return <PulseContext.Provider value={value}>{children}</PulseContext.Provider>;
