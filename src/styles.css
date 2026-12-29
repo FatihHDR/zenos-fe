@@ -388,10 +388,191 @@ button {
   );
 }
 
+/* ---- Choreographed Dual-Blade Shutter & Page Kinematics ---- */
+
+@keyframes blade-top-in {
+  0% {
+    transform: translate3d(0, -102%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+@keyframes blade-top-out {
+  0% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, -102%, 0);
+  }
+}
+
+@keyframes blade-bot-in {
+  0% {
+    transform: translate3d(0, 102%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+
+@keyframes blade-bot-out {
+  0% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, 102%, 0);
+  }
+}
+
+@keyframes seam-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(0);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-50%) scaleX(1);
+  }
+  100% {
+    opacity: 0.7;
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+
+@keyframes seam-out {
+  0% {
+    opacity: 0.9;
+    transform: translateY(-50%) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scaleX(0);
+  }
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: blur(6px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes stamp-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+    filter: blur(8px);
+  }
+}
+
+@keyframes stage-enter {
+  0% {
+    opacity: 0;
+    transform: scale(1.035) translate3d(0, 12px, 0);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes wipe-reveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.pulse-blade-top-in {
+  animation: blade-top-in 0.24s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.pulse-blade-top-out {
+  animation: blade-top-out 0.36s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.pulse-blade-bot-in {
+  animation: blade-bot-in 0.24s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.pulse-blade-bot-out {
+  animation: blade-bot-out 0.36s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.pulse-seam-in {
+  animation: seam-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pulse-seam-out {
+  animation: seam-out 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pulse-stamp-in {
+  animation: stamp-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.pulse-stamp-out {
+  animation: stamp-out 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.pulse-stage-enter {
+  animation: stage-enter 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pulse-stage-exiting {
+  opacity: 0;
+  transform: scale(0.955);
+  filter: blur(5px);
+  transition:
+    opacity 0.22s ease-in,
+    transform 0.24s cubic-bezier(0.76, 0, 0.24, 1),
+    filter 0.22s ease-in;
+}
+
+.pulse-wipe-reveal {
+  animation: wipe-reveal 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pulse-eq-bar,
   .pulse-glitch-slice-a,
   .pulse-glitch-slice-b,
+  .pulse-blade-top-in,
+  .pulse-blade-top-out,
+  .pulse-blade-bot-in,
+  .pulse-blade-bot-out,
+  .pulse-seam-in,
+  .pulse-seam-out,
+  .pulse-stamp-in,
+  .pulse-stamp-out,
+  .pulse-stage-enter,
+  .pulse-wipe-reveal,
   .animate-fade-up,
   .animate-pulse-ring,
   .animate-blink,

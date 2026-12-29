@@ -8,7 +8,23 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { Route } from "@/lib/router";
+import { navigate, ROUTE_CHAPTERS, routeFromPath, type Route } from "@/lib/router";
+
+export type TransitionPhase = "idle" | "in" | "out";
+
+export interface TransitionState {
+  phase: TransitionPhase;
+  id: number;
+  index: string;
+  title: string;
+  subtitle: string;
+}
+
+interface TransitionMeta {
+  index: string;
+  title: string;
+  subtitle: string;
+}
 
 interface PulseContextValue {
   scene: Route;
@@ -23,9 +39,20 @@ interface PulseContextValue {
   triggerRipple: () => void;
   glitchCount: number;
   triggerGlitch: () => void;
+  transition: TransitionState;
+  transitionTo: (path: string, afterSwap?: () => void) => void;
+  transitionAction: (meta: TransitionMeta, action: () => void) => void;
   ambientAudio: boolean;
   toggleAmbientAudio: () => void;
 }
+
+const IDLE_TRANSITION: TransitionState = {
+  phase: "idle",
+  id: 0,
+  index: "01",
+  title: "ZENOS",
+  subtitle: "HYBRID RAG",
+};
 
 const PulseContext = createContext<PulseContextValue | null>(null);
 
@@ -91,8 +118,12 @@ export function PulseProvider({ children }: { children: ReactNode }) {
   const [holdProgress, setHoldProgress] = useState(0);
   const [rippleCount, setRippleCount] = useState(0);
   const [glitchCount, setGlitchCount] = useState(0);
+  const [transition, setTransition] = useState<TransitionState>(IDLE_TRANSITION);
   const [ambientAudio, setAmbientAudio] = useState(false);
+
   const rigRef = useRef<AmbientRig | null>(null);
+  const timersRef = useRef<number[]>([]);
+  const transitionSeqRef = useRef(0);
 
   const triggerGlitch = useCallback(() => {
     setGlitchCount((c) => c + 1);
@@ -102,6 +133,73 @@ export function PulseProvider({ children }: { children: ReactNode }) {
     setRippleCount((c) => c + 1);
     setGlitchCount((c) => c + 1);
   }, []);
+
+  const clearTransitionTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  const runTransition = useCallback(
+    (meta: TransitionMeta, onSwap: () => void) => {
+      const reduced =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reduced) {
+        onSwap();
+        return;
+      }
+
+      clearTransitionTimers();
+      transitionSeqRef.current += 1;
+      const id = transitionSeqRef.current;
+
+      // Phase 1: Shutter closes + hyper-warp in + chapter stamp flashes
+      setGlitchCount((c) => c + 1);
+      setTransition({
+        phase: "in",
+        id,
+        index: meta.index,
+        title: meta.title,
+        subtitle: meta.subtitle,
+      });
+
+      // Phase 2: Perform swap cleanly behind closed shutter, then split open
+      const swapTimer = window.setTimeout(() => {
+        onSwap();
+        setRippleCount((c) => c + 1);
+        setTransition((prev) => (prev.id === id ? { ...prev, phase: "out" } : prev));
+      }, 270);
+
+      // Phase 3: Settle to idle
+      const doneTimer = window.setTimeout(() => {
+        setTransition((prev) => (prev.id === id ? { ...prev, phase: "idle" } : prev));
+      }, 650);
+
+      timersRef.current.push(swapTimer, doneTimer);
+    },
+    [clearTransitionTimers],
+  );
+
+  const transitionTo = useCallback(
+    (path: string, afterSwap?: () => void) => {
+      const targetRoute = routeFromPath(path);
+      const chapter = ROUTE_CHAPTERS[targetRoute];
+      runTransition(chapter, () => {
+        navigate(path);
+        afterSwap?.();
+      });
+    },
+    [runTransition],
+  );
+
+  const transitionAction = useCallback(
+    (meta: TransitionMeta, action: () => void) => {
+      runTransition(meta, action);
+    },
+    [runTransition],
+  );
 
   const toggleAmbientAudio = useCallback(() => {
     setAmbientAudio((prev) => {
@@ -131,6 +229,7 @@ export function PulseProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     return () => {
+      clearTransitionTimers();
       const rig = rigRef.current;
       if (rig) {
         rig.oscs.forEach((o) => {
@@ -149,7 +248,7 @@ export function PulseProvider({ children }: { children: ReactNode }) {
         rigRef.current = null;
       }
     };
-  }, []);
+  }, [clearTransitionTimers]);
 
   const value = useMemo<PulseContextValue>(
     () => ({
@@ -165,6 +264,9 @@ export function PulseProvider({ children }: { children: ReactNode }) {
       triggerRipple,
       glitchCount,
       triggerGlitch,
+      transition,
+      transitionTo,
+      transitionAction,
       ambientAudio,
       toggleAmbientAudio,
     }),
@@ -177,6 +279,9 @@ export function PulseProvider({ children }: { children: ReactNode }) {
       triggerRipple,
       glitchCount,
       triggerGlitch,
+      transition,
+      transitionTo,
+      transitionAction,
       ambientAudio,
       toggleAmbientAudio,
     ],

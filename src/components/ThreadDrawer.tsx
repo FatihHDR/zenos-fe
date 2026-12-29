@@ -4,7 +4,7 @@ import { Icon } from "./Icon";
 import type { Status } from "./StatusPill";
 import { useChat } from "@/lib/chatStore";
 import { usePulse } from "@/lib/pulseContext";
-import { navigate, type Route } from "@/lib/router";
+import type { Route } from "@/lib/router";
 import { cn, timeAgo, truncate } from "@/lib/format";
 
 const CHAPTERS: Array<{ route: Route; idx: string; label: string; tag: string }> = [
@@ -33,7 +33,7 @@ export function ThreadDrawer({
   onClose: () => void;
 }) {
   const { conversations, activeId, setActiveId, deleteChat } = useChat();
-  const { triggerRipple } = usePulse();
+  const { transitionTo, transitionAction } = usePulse();
 
   useEffect(() => {
     if (!open) return;
@@ -45,16 +45,22 @@ export function ThreadDrawer({
   }, [open, onClose]);
 
   const go = (target: Route) => {
-    navigate(`/${target}`);
-    triggerRipple();
     onClose();
+    if (target !== route) {
+      transitionTo(`/${target}`);
+    }
   };
 
   const openHome = () => {
-    setActiveId(null);
-    navigate("/ask");
-    triggerRipple();
     onClose();
+    if (route === "ask") {
+      transitionAction(
+        { index: "01", title: "ZENOS", subtitle: "HYBRID RAG STAGE" },
+        () => setActiveId(null),
+      );
+    } else {
+      transitionTo("/ask", () => setActiveId(null));
+    }
   };
 
   return (
@@ -163,10 +169,19 @@ export function ThreadDrawer({
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveId(c.id);
-                        navigate("/ask");
-                        triggerRipple();
                         onClose();
+                        if (route === "ask") {
+                          transitionAction(
+                            {
+                              index: String(idx + 1).padStart(2, "0"),
+                              title: c.demo ? "DEMO" : "THREAD",
+                              subtitle: truncate(c.title, 34).toUpperCase(),
+                            },
+                            () => setActiveId(c.id),
+                          );
+                        } else {
+                          transitionTo("/ask", () => setActiveId(c.id));
+                        }
                       }}
                       className={cn(
                         "flex w-full items-start gap-3.5 py-3.5 pr-8 text-left transition-colors",

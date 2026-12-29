@@ -225,7 +225,7 @@ function PulseHeroStage({
   onOpenDemo: (id: string) => void;
 }) {
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center px-6 py-24 text-center">
+    <div className="pulse-stage-enter relative flex min-h-[100dvh] w-full flex-col items-center justify-center px-6 py-24 text-center">
       {/* Centered 3D-tilting Make Me Pulse monolith */}
       <div className="animate-fade-up flex flex-col items-center">
         <PulseLockup size="hero" />
@@ -294,7 +294,7 @@ function PulseHeroStage({
 
 export function AskPage({ onOpenThreads }: { onOpenThreads: () => void }) {
   const { active, activeId, newChat, setActiveId, setMessages } = useChat();
-  const { setBusy, setHeroMode, triggerRipple } = usePulse();
+  const { setBusy, setHeroMode, triggerRipple, transitionAction } = usePulse();
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [drawerSources, setDrawerSources] = useState<Source[]>([]);
@@ -406,8 +406,16 @@ export function AskPage({ onOpenThreads }: { onOpenThreads: () => void }) {
   };
 
   const openDemo = (demoId: string) => {
-    setActiveId(demoId);
-    triggerRipple();
+    const idx = DEMO_CONVERSATIONS.findIndex((d) => d.id === demoId);
+    const demo = DEMO_CONVERSATIONS[idx];
+    transitionAction(
+      {
+        index: String(Math.max(1, idx + 1)).padStart(2, "0"),
+        title: "VERIFIED",
+        subtitle: (demo?.title ?? "DEMO THREAD").toUpperCase(),
+      },
+      () => setActiveId(demoId),
+    );
   };
 
   if (messages.length === 0) {
@@ -422,15 +430,20 @@ export function AskPage({ onOpenThreads }: { onOpenThreads: () => void }) {
   }
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col px-5 pb-40 pt-24 sm:px-8 sm:pt-28">
+    <div
+      key={activeId ?? "chat"}
+      className="pulse-stage-enter mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col px-5 pb-40 pt-24 sm:px-8 sm:pt-28"
+    >
       {/* Minimal editorial stage controls */}
       <div className="mb-10 flex items-center justify-between border-b border-white/10 pb-4">
         <button
           type="button"
-          onClick={() => {
-            setActiveId(null);
-            triggerRipple();
-          }}
+          onClick={() =>
+            transitionAction(
+              { index: "01", title: "ZENOS", subtitle: "HYBRID RAG STAGE" },
+              () => setActiveId(null),
+            )
+          }
           className="pulse-underline text-[9px] font-medium uppercase tracking-[0.3em] text-white/60 hover:text-white"
         >
           ← Kembali ke Stage

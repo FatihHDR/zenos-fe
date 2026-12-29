@@ -4,6 +4,23 @@ export type Route = "ask" | "search" | "library" | "system" | "about";
 
 const ROUTES: Route[] = ["ask", "search", "library", "system", "about"];
 
+export const ROUTE_CHAPTERS: Record<
+  Route,
+  { index: string; title: string; subtitle: string }
+> = {
+  ask: { index: "01", title: "ASK", subtitle: "GROUNDED CITATION STAGE" },
+  search: { index: "02", title: "EXPLORE", subtitle: "HYBRID RRF · 25 CANDIDATES" },
+  library: { index: "03", title: "CORPUS", subtitle: "03 DOCS · 223 CHUNKS" },
+  system: { index: "04", title: "SYSTEM", subtitle: "LIVE SIGNAL DIAGNOSTICS" },
+  about: { index: "05", title: "ABOUT", subtitle: "ARCHITECTURE & MANIFESTO" },
+};
+
+export function routeFromPath(path: string): Route {
+  const clean = path.split("?")[0];
+  const segment = clean.split("/")[1] as Route;
+  return ROUTES.includes(segment) ? segment : "ask";
+}
+
 interface Location {
   pathname: string;
   search: string;

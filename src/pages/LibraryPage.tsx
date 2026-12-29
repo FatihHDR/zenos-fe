@@ -2,7 +2,6 @@ import { useState } from "react";
 import { CORPUS_DOCS, CORPUS_TOTALS } from "@/data/content";
 import { cn, formatNumber } from "@/lib/format";
 import { usePulse } from "@/lib/pulseContext";
-import { navigate } from "@/lib/router";
 import { GlitchText } from "@/components/GlitchText";
 import { Icon } from "@/components/Icon";
 
@@ -23,7 +22,7 @@ const QUERY_SEEDS: Record<string, string> = {
  * Replaces generic 3-card grids with a kinetic monumental index + giant ghosted watermark.
  */
 export function LibraryPage() {
-  const { triggerRipple } = usePulse();
+  const { triggerRipple, transitionTo } = usePulse();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const doc = CORPUS_DOCS[selectedIndex] ?? CORPUS_DOCS[0];
 
@@ -35,9 +34,8 @@ export function LibraryPage() {
   };
 
   const exploreDoc = () => {
-    triggerRipple();
     const seed = QUERY_SEEDS[doc.id] ?? doc.title;
-    navigate(`/search?q=${encodeURIComponent(seed)}`);
+    transitionTo(`/search?q=${encodeURIComponent(seed)}`);
   };
 
   return (
@@ -132,10 +130,10 @@ export function LibraryPage() {
             })}
           </div>
 
-          {/* Active Document Frameless Spec Readout */}
+          {/* Active Document Frameless Spec Readout with crisp vertical clip-wipe reveal */}
           <div
             key={doc.id}
-            className="animate-fade-up border-l border-white/25 bg-black/55 py-2 pl-6 backdrop-blur-[2px] sm:pl-8"
+            className="pulse-wipe-reveal border-l border-white/25 bg-black/55 py-2 pl-6 backdrop-blur-[2px] sm:pl-8"
           >
             <div className="flex items-center gap-3">
               <span className="bg-white px-2.5 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.26em] text-black">

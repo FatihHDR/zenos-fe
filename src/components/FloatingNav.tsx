@@ -1,7 +1,7 @@
 import { GlitchText } from "@/components/GlitchText";
 import { useChat } from "@/lib/chatStore";
 import { usePulse } from "@/lib/pulseContext";
-import { navigate, type Route } from "@/lib/router";
+import type { Route } from "@/lib/router";
 import { cn } from "@/lib/format";
 
 const CHAPTERS: Array<{ route: Route; idx: string; label: string }> = [
@@ -23,18 +23,24 @@ export function FloatingNav({
   route: Route;
   onOpenThreads: () => void;
 }) {
-  const { conversations, setActiveId } = useChat();
-  const { triggerRipple } = usePulse();
+  const { conversations, activeId, setActiveId } = useChat();
+  const { transitionTo, transitionAction } = usePulse();
 
   const go = (target: Route) => {
-    navigate(`/${target}`);
-    triggerRipple();
+    if (target === route) return;
+    transitionTo(`/${target}`);
   };
 
   const goHome = () => {
-    setActiveId(null);
-    navigate("/ask");
-    triggerRipple();
+    if (route === "ask" && activeId === null) return;
+    if (route === "ask") {
+      transitionAction(
+        { index: "01", title: "ZENOS", subtitle: "HYBRID RAG STAGE" },
+        () => setActiveId(null),
+      );
+    } else {
+      transitionTo("/ask", () => setActiveId(null));
+    }
   };
 
   return (

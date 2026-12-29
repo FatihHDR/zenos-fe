@@ -122,14 +122,15 @@ function createNoiseTile(size = 180): HTMLCanvasElement {
  */
 export function PulseStage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const { scene, busy, heroMode, holdProgress, rippleCount, glitchCount } = usePulse();
+  const { scene, busy, heroMode, holdProgress, rippleCount, glitchCount, transition } = usePulse();
 
   const stateRef = useRef<{
     scene: Route;
     busy: boolean;
     heroMode: boolean;
     holdProgress: number;
-  }>({ scene, busy, heroMode, holdProgress });
+    transitionPhase: "idle" | "in" | "out";
+  }>({ scene, busy, heroMode, holdProgress, transitionPhase: transition.phase });
 
   const ripplesRef = useRef<Ripple[]>([]);
   const prevRippleCount = useRef(rippleCount);
@@ -144,8 +145,14 @@ export function PulseStage() {
       cameraPunchRef.current = 1;
       glitchSpikeRef.current = 1;
     }
-    stateRef.current = { scene, busy, heroMode, holdProgress };
-  }, [scene, busy, heroMode, holdProgress]);
+    stateRef.current = {
+      scene,
+      busy,
+      heroMode,
+      holdProgress,
+      transitionPhase: transition.phase,
+    };
+  }, [scene, busy, heroMode, holdProgress, transition.phase]);
 
   useEffect(() => {
     if (rippleCount !== prevRippleCount.current) {
@@ -247,6 +254,7 @@ export function PulseStage() {
     let focusIntensity = stateRef.current.heroMode ? 1.0 : 0.42;
     let diamondProgress = 0;
     let glitchAmp = 0;
+    let warpEnergy = 0;
     let nextAmbientGlitch = performance.now() + 2600;
 
     // Exact Pulse Home Z-layers — crisp luminous strokes
@@ -263,13 +271,28 @@ export function PulseStage() {
 
     const drawFrame = (now: number) => {
       frame += 1;
-      const { scene: activeScene, busy: isBusy, heroMode: isHero, holdProgress: hold } =
-        stateRef.current;
+      const {
+        scene: activeScene,
+        busy: isBusy,
+        heroMode: isHero,
+        holdProgress: hold,
+        transitionPhase,
+      } = stateRef.current;
 
       mouse.x += (targetMouse.x - mouse.x) * 0.08;
       mouse.y += (targetMouse.y - mouse.y) * 0.08;
       mouseVel *= 0.94;
-      cameraPunchRef.current *= 0.9;
+      cameraPunchRef.current *= 0.89;
+
+      const targetWarp =
+        transitionPhase === "in"
+          ? 1.0
+          : transitionPhase === "out"
+            ? 0.35
+            : hold > 0.05
+              ? hold * 0.85
+              : 0;
+      warpEnergy += (targetWarp - warpEnergy) * (targetWarp > warpEnergy ? 0.24 : 0.08);
 
       const targetIntensity =
         activeScene === "ask"
@@ -297,7 +320,11 @@ export function PulseStage() {
 
       const cx = width * 0.5;
       const cy = height * 0.5;
-      const unit = Math.min(width, height) * 0.46 * (1 + cameraPunchRef.current * 0.14);
+      const warpZoom =
+        transitionPhase === "in"
+          ? 1 + warpEnergy * 0.42
+          : 1 - cameraPunchRef.current * 0.16 + warpEnergy * 0.14;
+      const unit = Math.min(width, height) * 0.46 * warpZoom;
 
       // Dramatic ambient spotlight breathing behind geometry
       const spotlight = ctx.createRadialGradient(
@@ -600,22 +627,42 @@ export function PulseStage() {
       }
 
       // ================================================================
-      // SHARED: Subtle 3D Ambient Stardust + Expanding Shockwave Ripples
+      // SHARED: 3D Stardust + Hyper-Warp Radial Streaks + Shockwave Ripples
       // ================================================================
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
+        const prevZ = s.z;
         if (!prefersReduced) {
-          s.z += s.speed * (isBusy ? 4.5 : 1 + hold * 4);
-          if (s.z > 1.2) s.z = -1.2;
+          const speedMult = isBusy ? 4.5 : 1 + hold * 7 + warpEnergy * 16;
+          s.z += s.speed * speedMult;
+          if (s.z > 1.25) s.z = -1.2;
         }
         const sp = 2.6 / (2.6 - s.z);
         const sx = cx + s.x * unit * sp - mouse.x * (s.z + 1.2) * 18;
         const sy = cy + s.y * unit * sp - mouse.y * (s.z + 1.2) * 18;
-        if (sx < -10 || sx > width + 10 || sy < -10 || sy > height + 10) continue;
+        if (sx < -40 || sx > width + 40 || sy < -40 || sy > height + 40) continue;
+
         const twinkle = 0.55 + Math.sin(now * 0.002 + s.phase) * 0.45;
-        const alpha = Math.max(0, (1 - Math.abs(s.z) / 1.25) * 0.34 * twinkle * focusIntensity);
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-        ctx.fillRect(sx, sy, s.size, s.size);
+        const baseAlpha = Math.max(
+          0,
+          (1 - Math.abs(s.z) / 1.3) * (0.36 + warpEnergy * 0.45) * twinkle * focusIntensity,
+        );
+
+        if (warpEnergy > 0.08 && s.z > prevZ) {
+          const tailZ = Math.max(-1.2, prevZ - warpEnergy * 0.16);
+          const tp = 2.6 / (2.6 - tailZ);
+          const tx = cx + s.x * unit * tp - mouse.x * (tailZ + 1.2) * 18;
+          const ty = cy + s.y * unit * tp - mouse.y * (tailZ + 1.2) * 18;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(sx, sy);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(0.85, baseAlpha).toFixed(3)})`;
+          ctx.lineWidth = s.size * (0.7 + warpEnergy * 0.55);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = `rgba(255, 255, 255, ${baseAlpha.toFixed(3)})`;
+          ctx.fillRect(sx, sy, s.size, s.size);
+        }
       }
 
       const activeRipples = ripplesRef.current;
